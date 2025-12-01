@@ -1,0 +1,5 @@
+body { font-family: Arial, sans-serif; margin: 20px; }
+form div { margin: 6px 0; }
+table { margin-top: 12px; width: 100%; border-collapse: collapse; }
+th, td { padding: 6px; text-align: left; }
+button { margin-right: 6px; }

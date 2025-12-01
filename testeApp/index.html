@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Produtos</title>
+
+    <!-- Import jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Import Materialize CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+
+    <!-- Import Materialize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+</head>
+<body>
+
+<div class="container">
+    <h4 class="center-align">Lista de Produtos</h4>
+
+    <table class="highlight centered striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Variedade</th>
+            </tr>
+        </thead>
+        <tbody id="tabela-produtos">
+            <!-- Linhas serão inseridas aqui -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    $.ajax({
+        url: "http://localhost:8081/app-feira/produto",
+        method: "GET",
+        dataType: "json",
+
+        success: function (data) {
+            let linhas = "";
+
+            data.forEach(produto => {
+                linhas += `
+                    <tr>
+                        <td>${produto.id}</td>
+                        <td>${produto.nome}</td>
+                        <td>${produto.variedade}</td>
+                    </tr>
+                `;
+            });
+
+            $("#tabela-produtos").html(linhas);
+        },
+
+        error: function () {
+            M.toast({html: 'Erro ao carregar produtos!', classes: 'red'});
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

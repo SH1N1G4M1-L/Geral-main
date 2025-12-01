@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Feirantes - Feira</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <h1>Cadastro de Feirantes</h1>
+
+  <form id="vendor-form">
+    <input type="hidden" id="vendor-id" />
+    <div><label>Nome: <input id="v-name" required /></label></div>
+    <div><label>CPF/CNPJ: <input id="v-doc" /></label></div>
+    <div><label>Telefone: <input id="v-phone" /></label></div>
+    <button type="submit">Salvar</button>
+    <button type="button" id="v-reset">Novo</button>
+  </form>
+
+  <h2>Lista de Feirantes</h2>
+  <table id="vendors-table" border="1">
+    <thead><tr><th>ID</th><th>Nome</th><th>Documento</th><th>Telefone</th><th>Ações</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const base = '/api/vendors';
+    const form = document.getElementById('vendor-form');
+    const tbody = document.querySelector('#vendors-table tbody');
+
+    async function load() {
+      const res = await fetch(base);
+      const data = await res.json();
+      tbody.innerHTML = '';
+      data.forEach(v => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${v.id}</td><td>${v.name}</td><td>${v.doc}</td><td>${v.phone}</td>
+          <td>
+            <button data-id="${v.id}" class="edit">Editar</button>
+            <button data-id="${v.id}" class="del">Excluir</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    tbody.addEventListener('click', async (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.classList.contains('edit')) {
+        const res = await fetch(base + '/' + id);
+        const v = await res.json();
+        document.getElementById('vendor-id').value = v.id;
+        document.getElementById('v-name').value = v.name;
+        document.getElementById('v-doc').value = v.doc;
+        document.getElementById('v-phone').value = v.phone;
+      } else if (e.target.classList.contains('del')) {
+        if (confirm('Excluir feirante?')) {
+          await fetch(base + '/' + id, { method: 'DELETE' });
+          load();
+        }
+      }
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const id = document.getElementById('vendor-id').value;
+      const payload = {
+        name: document.getElementById('v-name').value,
+        doc: document.getElementById('v-doc').value,
+        phone: document.getElementById('v-phone').value
+      };
+      if (!id) {
+        await fetch(base, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await fetch(base + '/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      }
+      form.reset();
+      load();
+    });
+
+    document.getElementById('v-reset').addEventListener('click', () => form.reset());
+    load();
+  </script>
+</body>
+</html>

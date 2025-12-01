@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Produtos - Feira</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <h1>Cadastro de Produtos</h1>
+
+  <form id="product-form">
+    <input type="hidden" id="product-id" />
+    <div>
+      <label>Nome: <input id="name" required /></label>
+    </div>
+    <div>
+      <label>Preço: <input id="price" type="number" step="0.01" required /></label>
+    </div>
+    <div>
+      <label>Quantidade: <input id="quantity" type="number" required /></label>
+    </div>
+    <div>
+      <label>Descrição: <input id="description" /></label>
+    </div>
+    <button type="submit">Salvar</button>
+    <button type="button" id="reset-btn">Novo</button>
+  </form>
+
+  <h2>Lista de Produtos</h2>
+  <table id="products-table" border="1">
+    <thead>
+      <tr><th>ID</th><th>Nome</th><th>Preço</th><th>Quantidade</th><th>Ações</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script src="js/api.js"></script>
+  <script>
+    // Product page binding
+    const base = '/api/products';
+    const form = document.getElementById('product-form');
+    const tbody = document.querySelector('#products-table tbody');
+
+    async function loadProducts() {
+      const res = await fetch(base);
+      const data = await res.json();
+      tbody.innerHTML = '';
+      data.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.id}</td><td>${p.name}</td><td>${p.price}</td><td>${p.quantity}</td>
+          <td>
+            <button data-id="${p.id}" class="edit">Editar</button>
+            <button data-id="${p.id}" class="del">Excluir</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    tbody.addEventListener('click', async (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.classList.contains('edit')) {
+        const res = await fetch(base + '/' + id);
+        const p = await res.json();
+        document.getElementById('product-id').value = p.id;
+        document.getElementById('name').value = p.name;
+        document.getElementById('price').value = p.price;
+        document.getElementById('quantity').value = p.quantity;
+        document.getElementById('description').value = p.description;
+      } else if (e.target.classList.contains('del')) {
+        if (confirm('Excluir produto?')) {
+          await fetch(base + '/' + id, { method: 'DELETE' });
+          loadProducts();
+        }
+      }
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const id = document.getElementById('product-id').value;
+      const payload = {
+        name: document.getElementById('name').value,
+        price: parseFloat(document.getElementById('price').value),
+        quantity: parseInt(document.getElementById('quantity').value),
+        description: document.getElementById('description').value
+      };
+      if (!id) {
+        await fetch(base, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await fetch(base + '/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      }
+      form.reset();
+      loadProducts();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => form.reset());
+    loadProducts();
+  </script>
+</body>
+</html>
